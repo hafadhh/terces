@@ -1,0 +1,190 @@
+---
+import { SITE } from '@config/site';
+const { title, artist, duration } = SITE.nowPlaying;
+---
+
+<div class="mini-player" id="miniPlayer" role="region" aria-label="Music player">
+  <div class="mini-thumb" aria-hidden="true">
+    <div class="thumb-diamond outer"></div>
+    <div class="thumb-diamond inner"></div>
+  </div>
+
+  <div class="mini-info">
+    <div class="mini-marquee-wrap" aria-label={`${title} — ${artist}`}>
+      <span class="mini-title" id="miniTitle">{title} — {artist}</span>
+    </div>
+    <span class="mini-label">Now Playing!</span>
+  </div>
+
+  <div class="mini-wave" id="miniWave" aria-hidden="true">
+    <!-- 5 bars injected by JS -->
+  </div>
+
+  <button class="mini-play-btn" id="miniPlayBtn" aria-label="Play/Pause">
+    <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <polygon points="6,4 20,12 6,20" fill="var(--color-ink)"/>
+    </svg>
+    <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true" style="display:none">
+      <line x1="8" y1="5" x2="8" y2="19" stroke="var(--color-ink)" stroke-width="3" stroke-linecap="round"/>
+      <line x1="16" y1="5" x2="16" y2="19" stroke="var(--color-ink)" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </button>
+</div>
+
+<style>
+.mini-player {
+  position: fixed;
+  bottom: 22px; left: 22px;
+  z-index: var(--z-mini-player);
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: rgba(0, 24, 62, 0.88);
+  border: 1px solid rgba(81,238,252,.22);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 4px 24px rgba(0,0,0,.55), 0 0 0 1px rgba(81,238,252,.06);
+  overflow: hidden;
+  width: 260px;
+  height: 52px;
+  transition: box-shadow var(--dur-base), transform var(--dur-base);
+  user-select: none;
+}
+.mini-player:hover {
+  box-shadow: 0 4px 30px rgba(81,238,252,.18), 0 0 0 1px rgba(81,238,252,.25);
+  transform: translateY(-2px);
+}
+
+/* Thumbnail */
+.mini-thumb {
+  flex: 0 0 52px; height: 52px;
+  background: linear-gradient(135deg, var(--color-cyan-deep), var(--color-navy-2));
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.thumb-diamond {
+  position: absolute;
+  transform: rotate(45deg);
+  border: 1.5px solid rgba(81,238,252,.6);
+}
+.thumb-diamond.outer { width: 22px; height: 22px; background: rgba(81,238,252,.12); }
+.thumb-diamond.inner { width: 10px; height: 10px; background: var(--color-cyan); border: none; box-shadow: 0 0 8px var(--color-cyan); }
+
+/* Info */
+.mini-info {
+  flex: 1; min-width: 0;
+  padding: 0 8px 0 12px;
+  display: flex; flex-direction: column;
+  justify-content: center; gap: 3px;
+}
+.mini-marquee-wrap {
+  overflow: hidden; position: relative; width: 100%;
+}
+.mini-marquee-wrap::before,
+.mini-marquee-wrap::after {
+  content: ""; position: absolute;
+  top: 0; bottom: 0; width: 14px; z-index: 2; pointer-events: none;
+}
+.mini-marquee-wrap::before { left: 0;  background: linear-gradient(90deg, rgba(0,24,62,.9), transparent); }
+.mini-marquee-wrap::after  { right: 0; background: linear-gradient(270deg, rgba(0,24,62,.9), transparent); }
+
+.mini-title {
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 10.5px;
+  color: var(--color-white);
+  white-space: nowrap;
+  display: inline-block;
+  animation: miniMarquee 12s linear infinite;
+}
+.mini-title.paused { animation-play-state: paused; }
+@keyframes miniMarquee {
+  0%   { transform: translateX(55%); }
+  100% { transform: translateX(-100%); }
+}
+.mini-label {
+  font-family: var(--font-mono);
+  font-size: 8.5px; letter-spacing: .12em;
+  color: var(--color-cyan); opacity: .85;
+}
+
+/* Mini wave */
+.mini-wave {
+  display: flex; align-items: flex-end; gap: 2px;
+  height: 18px; padding-right: 8px;
+  flex: 0 0 28px;
+}
+.mini-bar {
+  flex: 1; border-radius: 1px 1px 0 0;
+  background: var(--color-cyan); opacity: .55;
+  transform-origin: bottom; height: 4px;
+}
+.mini-player.playing .mini-bar {
+  animation: miniWave var(--dur, .6s) ease-in-out infinite alternate;
+}
+.mini-player.playing .mini-bar:nth-child(even) { animation-direction: alternate-reverse; }
+@keyframes miniWave {
+  from { transform: scaleY(var(--mn, .2)); opacity: .4; }
+  to   { transform: scaleY(var(--mx, 1)); opacity: .85; }
+}
+
+/* Play button */
+.mini-play-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--color-cyan);
+  display: flex; align-items: center; justify-content: center;
+  margin-right: 6px;
+  flex-shrink: 0;
+  transition: background var(--dur-fast), transform var(--dur-fast);
+}
+.mini-play-btn:hover { background: var(--color-white); transform: scale(1.1); }
+.mini-play-btn svg { width: 14px; height: 14px; }
+
+/* Mobile: push up above safe area */
+@media (max-width: 768px) {
+  .mini-player { bottom: 80px; left: 16px; width: 220px; }
+}
+</style>
+
+<script>
+const miniPlayer  = document.getElementById('miniPlayer')!;
+const miniWave    = document.getElementById('miniWave')!;
+const miniPlayBtn = document.getElementById('miniPlayBtn')!;
+const miniTitle   = document.getElementById('miniTitle')!;
+
+// Build 5 wave bars
+for (let i = 0; i < 5; i++) {
+  const b = document.createElement('div');
+  b.className = 'mini-bar';
+  const mn  = (0.12 + Math.random() * .18).toFixed(2);
+  const mx  = (0.55 + Math.random() * .45).toFixed(2);
+  const dur = (0.4  + Math.random() * .5).toFixed(2);
+  b.style.cssText = `--mn:${mn};--mx:${mx};--dur:${dur}s;animation-delay:${(i*.09).toFixed(2)}s`;
+  miniWave.appendChild(b);
+}
+
+let playing = false;
+
+function setMiniState(state: boolean) {
+  playing = state;
+  miniPlayer.classList.toggle('playing', state);
+  const playIcon  = miniPlayBtn.querySelector('.play-icon') as HTMLElement;
+  const pauseIcon = miniPlayBtn.querySelector('.pause-icon') as HTMLElement;
+  playIcon.style.display  = state ? 'none'  : 'block';
+  pauseIcon.style.display = state ? 'block' : 'none';
+  miniTitle.classList.toggle('paused', !state);
+
+  // Sync with main player if exists
+  const mainEvent = new CustomEvent('mini-player-toggle', { detail: { playing: state } });
+  document.dispatchEvent(mainEvent);
+}
+
+miniPlayBtn.addEventListener('click', () => setMiniState(!playing));
+
+// Listen for main player events
+document.addEventListener('main-player-toggle', (e: Event) => {
+  const ev = e as CustomEvent;
+  if (ev.detail.playing !== playing) setMiniState(ev.detail.playing);
+});
+</script>

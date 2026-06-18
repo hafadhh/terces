@@ -1,0 +1,100 @@
+---
+import SideNav from '@components/nav/SideNav.astro';
+import MiniPlayer from '@components/music/MiniPlayer.astro';
+import '@styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  noIndex?: boolean;
+}
+
+import { SITE } from '@config/site';
+const {
+  title,
+  description = SITE.description,
+  ogImage,
+  noIndex = false,
+} = Astro.props;
+
+const pageTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} — ${SITE.tagline}`;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+---
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>{pageTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noIndex && <meta name="robots" content="noindex,nofollow" />}
+
+  <!-- Open Graph -->
+  <meta property="og:title"       content={pageTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url"         content={canonical} />
+  <meta property="og:type"        content="website" />
+  {ogImage && <meta property="og:image" content={ogImage} />}
+
+  <!-- RSS -->
+  <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+
+  <!-- View Transitions (Astro native) -->
+  <meta name="astro-view-transitions" content="enabled" />
+</head>
+<body>
+  <SideNav />
+
+  <main class="main-content" id="main">
+    <slot />
+  </main>
+
+  <MiniPlayer />
+
+  <!-- Scroll reveal script -->
+  <script>
+    function initReveal() {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e, i) => {
+          if (e.isIntersecting) {
+            const delay = (e.target as HTMLElement).style.animationDelay || `${i * 80}ms`;
+            setTimeout(() => {
+              e.target.classList.add('visible');
+            }, parseInt(delay));
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.reveal-item').forEach(el => io.observe(el));
+    }
+    initReveal();
+    document.addEventListener('astro:page-load', initReveal);
+  </script>
+</body>
+</html>
+
+<style is:global>
+body {
+  display: grid;
+  grid-template-columns: var(--nav-width) 1fr;
+  min-height: 100vh;
+}
+.main-content {
+  grid-column: 2;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+@media (max-width: 768px) {
+  body {
+    grid-template-columns: 1fr;
+  }
+  .main-content {
+    grid-column: 1;
+    padding-top: 60px;
+  }
+}
+</style>
