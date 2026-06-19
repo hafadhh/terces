@@ -1,373 +1,422 @@
 ---
-import { SITE } from '@config/site';
+const routes = [
+  { idx: '01', label: 'Home',     sub: 'index',     href: '/' },
+  { idx: '02', label: 'About',    sub: 'personnel', href: '/about' },
+  { idx: '03', label: 'Projects', sub: 'case files',href: '/projects' },
+  { idx: '04', label: 'Blog',     sub: 'archive',   href: '/blog' },
+  { idx: '05', label: 'Contact',  sub: 'reach out', href: '/contact' },
+];
+
 const { pathname } = Astro.url;
+function isActive(href: string) {
+  if (href === '/') return pathname === '/';
+  return pathname.startsWith(href);
+}
 ---
 
-<nav class="side-nav" id="sideNav" aria-label="Main navigation">
+<nav class="sidenav" id="sidenav">
   <!-- Brand -->
-  <a href="/" class="nav-brand">
-    TER<span class="brand-accent">CES</span>
-    <span class="brand-dot" aria-hidden="true">.</span>
-  </a>
+  <div class="sidenav-brand">
+    <a href="/" class="brand-link">
+      <span class="brand-name">TERCES</span><span class="brand-dot">.</span>
+    </a>
+    <span class="brand-tagline">personal log</span>
+  </div>
 
-  <!-- Tab list -->
-  <div class="tab-list" id="tabList" role="list">
-    <div class="nav-indicator" id="navIndicator" aria-hidden="true"></div>
+  <!-- Navigation tabs -->
+  <div class="sidenav-tabs" id="sidenav-tabs">
+    <!-- Sliding indicator bar -->
+    <div class="sidenav-indicator" id="sidenav-indicator"></div>
 
-    {SITE.nav.map((item) => {
-      const isActive = pathname === item.href ||
-        (item.href !== '/' && pathname.startsWith(item.href));
-      return (
-        <a
-          href={item.href}
-          class={`nav-tab ${isActive ? 'active' : ''}`}
-          data-href={item.href}
-          role="listitem"
-          aria-current={isActive ? 'page' : undefined}
-        >
-          <div class="tab-reveal" aria-hidden="true"></div>
-          <div class="tab-accent-strip" aria-hidden="true"></div>
-          <span class="tab-idx">{item.idx}</span>
-          <span class="tab-label">{item.label}</span>
-        </a>
-      );
-    })}
+    {routes.map((r) => (
+      <a
+        href={r.href}
+        class:list={['sidenav-tab', { 'is-active': isActive(r.href) }]}
+        data-href={r.href}
+      >
+        <!-- Sweep background (right-to-left, Options.qml style) -->
+        <div class="tab-sweep"></div>
+        <!-- Red accent strip at left edge -->
+        <div class="tab-red"></div>
+        <!-- Ghost numeral — huge, rotated, behind everything -->
+        <span class="tab-ghost" aria-hidden="true">{r.idx}</span>
+        <!-- Actual label content -->
+        <div class="tab-content">
+          <span class="tab-idx">{r.idx}</span>
+          <span class="tab-label">{r.label}</span>
+          <span class="tab-sub">{r.sub}</span>
+        </div>
+      </a>
+    ))}
   </div>
 
   <!-- Quick actions -->
-  <div class="qa-section">
-    <p class="qa-label">// quick actions</p>
-    <div class="qa-row" role="toolbar" aria-label="Quick actions">
-      <button class="qa-btn qa-search" data-action="search" aria-label="Search">
-        <div class="qa-flash" aria-hidden="true"></div>
-        <svg class="icon-default" viewBox="0 0 24 24" aria-hidden="true">
-          <circle class="glyph" cx="10.5" cy="10.5" r="6.5"/>
-          <line class="glyph" x1="15.5" y1="15.5" x2="21" y2="21"/>
+  <div class="sidenav-actions">
+    <span class="actions-label">actions</span>
+    <div class="actions-row">
+      <!-- Search -->
+      <button class="qa-btn qa-search" data-action="search" aria-label="Search" title="Search">
+        <div class="qa-flash"></div>
+        <svg class="icon-default" viewBox="0 0 24 24" fill="none">
+          <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.6"/>
+          <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="1.6"/>
         </svg>
-        <svg class="icon-hover" viewBox="0 0 24 24" aria-hidden="true">
-          <circle class="glyph" cx="10.5" cy="10.5" r="6.5" fill="rgba(81,238,252,.18)" stroke-width="2"/>
-          <line class="glyph" x1="15.5" y1="15.5" x2="21" y2="21" stroke-width="2.4"/>
-        </svg>
-      </button>
-      <button class="qa-btn qa-rss" data-action="rss" aria-label="RSS feed" onclick="window.location='/rss.xml'">
-        <div class="qa-flash" aria-hidden="true"></div>
-        <svg class="icon-default" viewBox="0 0 24 24" aria-hidden="true">
-          <circle class="glyph" cx="6" cy="18" r="1.6" fill="currentColor" stroke="none"/>
-          <path class="glyph" d="M4 11 a9 9 0 0 1 9 9"/>
-          <path class="glyph" d="M4 5 a15 15 0 0 1 15 15"/>
-        </svg>
-        <svg class="icon-hover" viewBox="0 0 24 24" aria-hidden="true">
-          <circle class="glyph" cx="6" cy="18" r="2.6" fill="rgba(81,238,252,.6)" stroke="none"/>
-          <path class="glyph" d="M4 11 a9 9 0 0 1 9 9" stroke-width="2.2"/>
-          <path class="glyph" d="M4 5 a15 15 0 0 1 15 15" stroke-width="2.2"/>
+        <svg class="icon-hover" viewBox="0 0 24 24" fill="none">
+          <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2" fill="rgba(81,238,252,.15)"/>
+          <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2.2"/>
         </svg>
       </button>
-      <button class="qa-btn qa-theme" data-action="theme" aria-label="Toggle theme" id="themeToggle">
-        <div class="qa-flash" aria-hidden="true"></div>
-        <svg class="icon-default" viewBox="0 0 24 24" aria-hidden="true">
-          <circle class="glyph" cx="12" cy="12" r="7"/>
-          <path class="glyph" d="M12 5 a7 7 0 0 0 0 14 z" fill="currentColor" stroke="none"/>
+      <!-- RSS -->
+      <button class="qa-btn qa-rss" data-action="rss" aria-label="RSS" title="RSS Feed">
+        <div class="qa-flash"></div>
+        <svg class="icon-default" viewBox="0 0 24 24" fill="none">
+          <circle cx="6" cy="18" r="1.6" fill="currentColor"/>
+          <path d="M4 11 a9 9 0 0 1 9 9" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M4 5 a15 15 0 0 1 15 15" stroke="currentColor" stroke-width="1.6"/>
         </svg>
-        <svg class="icon-hover" viewBox="0 0 24 24" aria-hidden="true">
-          <circle class="glyph" cx="12" cy="12" r="7" fill="rgba(81,238,252,.22)" stroke-width="2"/>
-          <line class="glyph" x1="12" y1="2" x2="12" y2="4" stroke-width="2"/>
-          <line class="glyph" x1="12" y1="20" x2="12" y2="22" stroke-width="2"/>
-          <line class="glyph" x1="2" y1="12" x2="4" y2="12" stroke-width="2"/>
-          <line class="glyph" x1="20" y1="12" x2="22" y2="12" stroke-width="2"/>
+        <svg class="icon-hover" viewBox="0 0 24 24" fill="none">
+          <circle cx="6" cy="18" r="2.4" fill="currentColor"/>
+          <path d="M4 11 a9 9 0 0 1 9 9" stroke="currentColor" stroke-width="2.2"/>
+          <path d="M4 5 a15 15 0 0 1 15 15" stroke="currentColor" stroke-width="2.2"/>
+        </svg>
+      </button>
+      <!-- Theme toggle -->
+      <button class="qa-btn qa-theme" data-action="theme" aria-label="Toggle theme" title="Toggle theme" id="btn-theme">
+        <div class="qa-flash"></div>
+        <svg class="icon-default" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M12 5 a7 7 0 0 0 0 14z" fill="currentColor"/>
+        </svg>
+        <svg class="icon-hover" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="2" fill="rgba(81,238,252,.15)"/>
+          <line x1="12" y1="2" x2="12" y2="4" stroke="currentColor" stroke-width="2"/>
+          <line x1="12" y1="20" x2="12" y2="22" stroke="currentColor" stroke-width="2"/>
+          <line x1="2" y1="12" x2="4" y2="12" stroke="currentColor" stroke-width="2"/>
+          <line x1="20" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="2"/>
         </svg>
       </button>
     </div>
-    <p class="qa-status" id="qaStatus" aria-live="polite"></p>
+    <p class="actions-status" id="actions-status"></p>
   </div>
 
   <!-- Footer status -->
-  <div class="nav-footer">
-    <span class="nav-build-info">build: astro · p3r theme</span>
+  <div class="sidenav-foot">
+    <span class="foot-build">astro · vercel</span>
   </div>
 </nav>
 
-<!-- Mobile hamburger -->
-<button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
-  <span></span><span></span><span></span>
-</button>
-<div class="nav-overlay" id="navOverlay" aria-hidden="true"></div>
-
 <style>
-/* ── Side nav shell ─────────────────────────────────────────── */
-.side-nav {
-  position: fixed;
-  top: 0; left: 0; bottom: 0;
+/* ---- shell ---- */
+.sidenav {
   width: var(--nav-width);
-  background: var(--color-navy);
+  flex: 0 0 var(--nav-width);
+  background: var(--navy);
   display: flex;
   flex-direction: column;
-  padding: 28px 0 18px;
-  z-index: var(--z-nav);
-  border-right: 1px solid rgba(81,238,252,.07);
-  opacity: 0;
-  transform: translateX(-20px);
-  animation: navIn var(--dur-enter) var(--ease-out-cubic) forwards;
-}
-@keyframes navIn {
-  to { opacity: 1; transform: translateX(0); }
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+  animation: navSlideIn .5s .1s var(--ease-out-cubic) both;
+  border-right: 1px solid rgba(81, 238, 252, .06);
 }
 
-/* ── Brand ──────────────────────────────────────────────────── */
-.nav-brand {
-  font-family: var(--font-display);
+/* ---- brand ---- */
+.sidenav-brand {
+  padding: 34px 24px 26px;
+  border-bottom: 1px solid rgba(81, 238, 252, .08);
+  flex: 0 0 auto;
+}
+.brand-link {
+  display: inline-flex;
+  align-items: baseline;
+  text-decoration: none;
+}
+.brand-name {
+  font-family: var(--f-display);
   font-weight: 800;
-  font-size: 18px;
-  letter-spacing: .04em;
-  padding: 0 22px 26px;
-  display: block;
+  font-size: 22px;
+  color: var(--white);
+  letter-spacing: .05em;
+  transition: color .2s;
+}
+.brand-link:hover .brand-name { color: var(--cyan); }
+.brand-dot {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 28px;
+  color: var(--cyan);
   line-height: 1;
+  margin-left: 1px;
 }
-.brand-accent { color: var(--color-cyan); }
-.brand-dot    { color: var(--color-red); }
+.brand-tagline {
+  display: block;
+  font-family: var(--f-mono);
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: .18em;
+  text-transform: lowercase;
+  margin-top: 5px;
+  opacity: .7;
+}
 
-/* ── Tab list ───────────────────────────────────────────────── */
-.tab-list {
-  position: relative;
+/* ---- tabs ---- */
+.sidenav-tabs {
   flex: 1;
+  position: relative;
+  padding: 8px 0;
+  overflow: hidden;
 }
 
-/* Indicator bar — left edge */
-.nav-indicator {
+/* The vertical sliding indicator (cyan glow line at left) */
+.sidenav-indicator {
   position: absolute;
-  left: 0; width: 3px;
-  background: var(--color-cyan);
-  box-shadow: 0 0 10px rgba(81,238,252,.7);
-  border-radius: 0 2px 2px 0;
-  transition: top var(--dur-base) var(--ease-out-cubic),
-              height var(--dur-base) var(--ease-out-cubic);
-  pointer-events: none;
-  z-index: 4;
+  left: 0;
+  width: 3px;
+  height: 76px; /* matches tab active height */
+  background: var(--cyan);
+  box-shadow: 0 0 12px rgba(81, 238, 252, .7);
+  top: 8px;
+  z-index: 10;
+  transition: top .32s var(--ease-out-cubic), height .3s var(--ease-out-cubic);
 }
 
 /* Tab item */
-.nav-tab {
-  height: 48px;
-  padding: 0 20px;
+.sidenav-tab {
+  position: relative;
+  height: 68px;                         /* taller than standard nav item */
+  padding: 0 20px 0 18px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  position: relative;
-  overflow: hidden;
-  transition: height var(--dur-base) var(--ease-out-cubic);
   text-decoration: none;
+  overflow: hidden;
+  /* height eases, nothing else — faithful to Resume.qml Behavior on height */
+  transition: height .3s var(--ease-out-cubic);
 }
-.nav-tab:hover,
-.nav-tab.active { height: 58px; }
+.sidenav-tab:hover,
+.sidenav-tab.is-active { height: 80px; }
 
-/* White reveal sweep */
-.tab-reveal {
-  position: absolute; right: 0; top: 0; bottom: 0;
-  width: 10%;
-  background: var(--color-white);
+/* Ghost numeral — oversized, rotated, barely visible */
+.tab-ghost {
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-8deg);
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 88px;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(81, 238, 252, .07);
+  pointer-events: none;
+  user-select: none;
+  /* stroke color eases separately from text — it's just stroke, not fill */
+  transition: -webkit-text-stroke-color .2s linear;
+  z-index: 0;
+}
+.sidenav-tab:hover .tab-ghost,
+.sidenav-tab.is-active .tab-ghost {
+  -webkit-text-stroke-color: rgba(81, 238, 252, .18);
+}
+
+/* White sweep — right to left (faithful to Options.qml barOuter animation) */
+.tab-sweep {
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 6%;
+  background: var(--white);
   transition: width .35s var(--ease-out-cubic);
   z-index: 1;
 }
-.tab-reveal::after {
-  content: ""; position: absolute;
-  top: 0; bottom: 0; left: -22px; width: 22px;
-  background: linear-gradient(270deg, var(--color-white), transparent);
-  opacity: 0; transition: opacity .35s linear;
-}
-.nav-tab:hover .tab-reveal,
-.nav-tab.active .tab-reveal { width: 88%; }
-.nav-tab:hover .tab-reveal::after,
-.nav-tab.active .tab-reveal::after { opacity: 1; }
-
-/* Red accent strip — left, next to indicator */
-.tab-accent-strip {
+.tab-sweep::before {
+  content: "";
   position: absolute;
-  top: 0; bottom: 0; left: 3px;
+  top: 0; bottom: 0; left: -24px;
+  width: 24px;
+  background: linear-gradient(270deg, var(--white), transparent);
+  opacity: 0;
+  transition: opacity .35s linear;
+}
+.sidenav-tab:hover .tab-sweep,
+.sidenav-tab.is-active .tab-sweep { width: 92%; }
+.sidenav-tab:hover .tab-sweep::before,
+.sidenav-tab.is-active .tab-sweep::before { opacity: 1; }
+
+/* Red strip — left edge, next to indicator */
+.tab-red {
+  position: absolute;
+  left: 3px; top: 0; bottom: 0;
   width: 3px;
-  background: var(--color-red);
-  box-shadow: 0 0 8px rgba(247,64,49,.8);
+  background: var(--accent-red);
+  box-shadow: 0 0 8px rgba(247, 64, 49, .55);
   opacity: 0;
   transition: opacity .2s linear;
-  z-index: 4;
+  z-index: 5;
 }
-.nav-tab:hover .tab-accent-strip,
-.nav-tab.active .tab-accent-strip { opacity: 1; }
+.sidenav-tab:hover .tab-red,
+.sidenav-tab.is-active .tab-red { opacity: 1; }
 
-/* Text */
-.tab-idx {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-muted);
-  position: relative; z-index: 3;
-  transition: color .2s linear;
-}
-.tab-label {
-  font-family: var(--font-body);
-  font-weight: 500;
-  font-size: 13.5px;
-  color: var(--text-muted);
-  position: relative; z-index: 3;
-  transition: color .2s linear;
-}
-.nav-tab:hover .tab-idx,
-.nav-tab.active .tab-idx   { color: var(--color-red); }
-.nav-tab:hover .tab-label,
-.nav-tab.active .tab-label { color: var(--color-ink); }
-
-/* ── Quick actions ──────────────────────────────────────────── */
-.qa-section { padding: 0; }
-.qa-label {
-  font-family: var(--font-mono);
-  font-size: 9.5px; letter-spacing: .1em;
-  color: var(--text-muted);
-  padding: 22px 22px 10px;
-  margin: 0;
-}
-.qa-row { display: flex; gap: 14px; padding: 0 22px; }
-.qa-btn {
-  width: 40px; height: 40px; border-radius: 8px;
-  background: rgba(255,255,255,.04);
-  border: 1px solid rgba(176,200,232,.18);
-  display: flex; align-items: center; justify-content: center;
+/* Label content — sits above sweep (z-index: 3) */
+.tab-content {
   position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-left: 6px;
+}
+.tab-idx {
+  font-family: var(--f-mono);
+  font-size: 9.5px;
+  color: var(--muted);
+  letter-spacing: .06em;
+  line-height: 1;
+  transition: color .2s linear;
+}
+/* Display font for label — this is the key change from cyberpunk-feeling mono */
+.tab-label {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: .02em;
+  color: var(--muted);
+  display: block;
+  transition: color .2s linear;
+}
+.tab-sub {
+  font-family: var(--f-mono);
+  font-size: 8.5px;
+  color: var(--muted);
+  opacity: .55;
+  letter-spacing: .04em;
+  transition: color .2s linear, opacity .2s linear;
+}
+/* Color flips on hover/active — 200ms linear, matches Options.qml ColorAnimation */
+.sidenav-tab:hover .tab-idx,
+.sidenav-tab.is-active .tab-idx { color: var(--accent-red); }
+.sidenav-tab:hover .tab-label,
+.sidenav-tab.is-active .tab-label { color: var(--ink); }
+.sidenav-tab:hover .tab-sub,
+.sidenav-tab.is-active .tab-sub { color: var(--ink); opacity: .65; }
+
+/* ---- quick actions ---- */
+.sidenav-actions {
+  padding: 16px 22px 14px;
+  border-top: 1px solid rgba(81, 238, 252, .08);
+  flex: 0 0 auto;
+}
+.actions-label {
+  font-family: var(--f-mono);
+  font-size: 8.5px;
+  letter-spacing: .14em;
+  color: var(--muted);
+  opacity: .6;
+  text-transform: lowercase;
+  display: block;
+  margin-bottom: 10px;
+}
+.actions-row { display: flex; gap: 10px; }
+.qa-btn {
+  width: 32px;
+  height: 32px;
+
+  border-radius: 2px;
+
+  background: rgba(255, 255, 255, .03);
+  border: 1px solid rgba(176, 200, 232, .15);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  position: relative;
+
+  color: var(--muted);
+
   transition: transform .2s var(--ease-out-cubic),
-              border-color .2s, background .2s;
+              border-color .2s var(--ease-out-cubic),
+              background .2s var(--ease-out-cubic),
+              color .2s;
 }
-.qa-btn.qa-search { transform: rotate(-6deg); }
-.qa-btn.qa-rss    { transform: rotate(4deg); }
-.qa-btn.qa-theme  { transform: rotate(-3deg); }
-.qa-btn.qa-search:hover { transform: rotate(-6deg) scale(1.15); border-color: var(--color-cyan); background: rgba(81,238,252,.08); }
-.qa-btn.qa-rss:hover    { transform: rotate(4deg) scale(1.15);  border-color: var(--color-cyan); background: rgba(81,238,252,.08); }
-.qa-btn.qa-theme:hover  { transform: rotate(-3deg) scale(1.15); border-color: var(--color-cyan); background: rgba(81,238,252,.08); }
+.qa-search { transform: rotate(-6deg); }
+.qa-rss    { transform: rotate(4deg); }
+.qa-theme  { transform: rotate(-3deg); }
+.qa-search:hover { transform: rotate(-6deg) scale(1.12); border-color: var(--cyan); background: rgba(81,238,252,.08); color: var(--cyan); }
+.qa-rss:hover    { transform: rotate(4deg)  scale(1.12); border-color: var(--cyan); background: rgba(81,238,252,.08); color: var(--cyan); }
+.qa-theme:hover  { transform: rotate(-3deg) scale(1.12); border-color: var(--cyan); background: rgba(81,238,252,.08); color: var(--cyan); }
 
-/* Instant icon swap */
-.qa-btn svg { width: 18px; height: 18px; position: absolute; }
-.qa-btn svg .glyph { stroke: var(--text-muted); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.qa-btn svg.icon-hover .glyph { stroke: var(--color-cyan); }
-.qa-btn svg.icon-hover { display: none; }
-.qa-btn:hover svg.icon-default { display: none; }
-.qa-btn:hover svg.icon-hover   { display: block; }
+/* Icon swap — instant (no transition), P3rpause.qml style */
+.qa-btn svg { width: 16px; height: 16px; position: absolute; }
+.icon-hover { display: none; }
+.qa-btn:hover .icon-default { display: none; }
+.qa-btn:hover .icon-hover { display: block; }
 
+/* Click flash pulse */
 .qa-flash {
-  position: absolute; inset: -4px; border-radius: 10px;
-  background: var(--color-cyan); opacity: 0; pointer-events: none;
+  position: absolute; inset: -3px; border-radius: 10px;
+  background: var(--cyan); opacity: 0; pointer-events: none;
 }
-.qa-btn.flash .qa-flash { animation: qaFlash .35s ease-out; }
-@keyframes qaFlash {
-  from { opacity: .55; transform: scale(.7); }
-  to   { opacity: 0;   transform: scale(1.25); }
-}
-.qa-status {
-  font-family: var(--font-mono); font-size: 9.5px;
-  color: var(--color-cyan); padding: 10px 22px 0;
-  min-height: 14px; margin: 0;
+.qa-btn.flashing .qa-flash { animation: qaFlash .32s ease-out; }
+
+.actions-status {
+  font-family: var(--f-mono);
+  font-size: 8.5px;
+  color: var(--cyan);
+  margin: 8px 0 0;
+  min-height: 12px;
+  opacity: .8;
 }
 
-/* ── Nav footer ─────────────────────────────────────────────── */
-.nav-footer {
-  margin-top: auto;
-  padding: 16px 22px 0;
-  border-top: 1px solid rgba(176,200,232,.1);
+/* ---- foot ---- */
+.sidenav-foot {
+  padding: 12px 24px;
+  border-top: 1px solid rgba(81, 238, 252, .06);
+  flex: 0 0 auto;
 }
-.nav-build-info {
-  font-family: var(--font-mono);
-  font-size: 9px; color: var(--text-muted);
-  letter-spacing: .08em;
-}
-
-/* ── Mobile hamburger ───────────────────────────────────────── */
-.nav-toggle {
-  display: none;
-  position: fixed;
-  top: 16px; left: 16px;
-  z-index: calc(var(--z-nav) + 10);
-  flex-direction: column; gap: 5px;
-  padding: 10px;
-  background: var(--color-navy);
-  border: 1px solid rgba(81,238,252,.2);
-  border-radius: var(--radius-sm);
-}
-.nav-toggle span {
-  display: block; width: 20px; height: 2px;
-  background: var(--color-cyan);
-  transition: transform var(--dur-fast), opacity var(--dur-fast);
-}
-.nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-.nav-toggle.open span:nth-child(2) { opacity: 0; }
-.nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-.nav-overlay {
-  display: none;
-  position: fixed; inset: 0;
-  background: rgba(0,18,48,.7);
-  z-index: calc(var(--z-nav) - 1);
-  backdrop-filter: blur(4px);
-}
-
-/* ── Responsive ─────────────────────────────────────────────── */
-@media (max-width: 768px) {
-  .side-nav {
-    transform: translateX(-100%);
-    animation: none;
-    opacity: 1;
-    transition: transform var(--dur-base) var(--ease-out-cubic);
-  }
-  .side-nav.open { transform: translateX(0); }
-  .nav-toggle    { display: flex; }
-  .nav-overlay   { display: block; }
+.foot-build {
+  font-family: var(--f-mono);
+  font-size: 8.5px;
+  color: var(--muted);
+  opacity: .4;
+  letter-spacing: .06em;
 }
 </style>
 
 <script>
-// ─── Indicator positioning ──────────────────────────────────────
-const tabList = document.getElementById('tabList');
-const indicator = document.getElementById('navIndicator');
-const tabs = document.querySelectorAll<HTMLElement>('.nav-tab');
+// ---- sliding indicator ----
+const tabs = document.querySelectorAll<HTMLElement>('.sidenav-tab');
+const indicator = document.getElementById('sidenav-indicator');
 
 function moveIndicator(el: HTMLElement) {
-  if (!indicator || !tabList) return;
-  const listTop = tabList.getBoundingClientRect().top;
-  const elTop   = el.getBoundingClientRect().top;
-  indicator.style.top    = (elTop - listTop) + 'px';
+  if (!indicator) return;
+  // offsetTop relative to .sidenav-tabs
+  const parent = el.closest('.sidenav-tabs') as HTMLElement;
+  const offset = el.offsetTop - (parent?.offsetTop ?? 0);
+  indicator.style.top = (8 + offset) + 'px';      // 8px is .sidenav-tabs padding
   indicator.style.height = el.offsetHeight + 'px';
 }
 
-const activeTab = document.querySelector<HTMLElement>('.nav-tab.active');
+const activeTab = document.querySelector<HTMLElement>('.sidenav-tab.is-active');
 if (activeTab) moveIndicator(activeTab);
 
-tabs.forEach(t => {
-  t.addEventListener('mouseenter', () => moveIndicator(t));
-  t.addEventListener('mouseleave', () => {
-    const active = document.querySelector<HTMLElement>('.nav-tab.active');
+tabs.forEach(tab => {
+  tab.addEventListener('mouseenter', () => moveIndicator(tab));
+  tab.addEventListener('mouseleave', () => {
+    const active = document.querySelector<HTMLElement>('.sidenav-tab.is-active');
     if (active) moveIndicator(active);
   });
 });
 
-// ─── Quick actions ───────────────────────────────────────────────
+// ---- quick action flash + status ----
+const statusEl = document.getElementById('actions-status');
 document.querySelectorAll<HTMLElement>('.qa-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    btn.classList.remove('flash');
-    void (btn as HTMLElement).offsetWidth;
-    btn.classList.add('flash');
-    const status = document.getElementById('qaStatus');
-    if (status) status.textContent = '// ' + btn.dataset.action;
-    setTimeout(() => { if (status) status.textContent = ''; }, 1500);
+    btn.classList.remove('flashing');
+    void btn.offsetWidth; // reflow to restart animation
+    btn.classList.add('flashing');
+    if (statusEl) statusEl.textContent = btn.dataset.action ?? '';
+    setTimeout(() => btn.classList.remove('flashing'), 400);
   });
 });
-
-// ─── Mobile nav ──────────────────────────────────────────────────
-const navToggle  = document.getElementById('navToggle');
-const navOverlay = document.getElementById('navOverlay');
-const sideNav    = document.getElementById('sideNav');
-
-function toggleNav(open: boolean) {
-  navToggle?.classList.toggle('open', open);
-  sideNav?.classList.toggle('open', open);
-  navToggle?.setAttribute('aria-expanded', String(open));
-  navOverlay?.setAttribute('aria-hidden', String(!open));
-}
-
-navToggle?.addEventListener('click', () =>
-  toggleNav(!navToggle.classList.contains('open'))
-);
-navOverlay?.addEventListener('click', () => toggleNav(false));
 </script>

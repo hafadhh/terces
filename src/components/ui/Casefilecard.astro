@@ -1,0 +1,101 @@
+---
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  tags: string[];
+  status: string;
+  order: number;
+}
+const { slug, title, description, tags, status, order } = Astro.props;
+const caseNum = String(order).padStart(2, '0');
+---
+
+<a href={`/projects/${slug}`} class="case-card reveal">
+  <div class="card-top-line"></div>
+  <span class="case-num">CASE {caseNum}</span>
+  <h3 class="case-title">{title}</h3>
+  <p class="case-desc">{description}</p>
+  <div class="case-footer">
+    <div class="case-tags">
+      {tags.slice(0, 3).map(t => <span class="tag">{t}</span>)}
+    </div>
+    <span class:list={['case-status', `status-${status}`]}>{status}</span>
+  </div>
+</a>
+
+<style>
+.case-card {
+  display: block;
+  background: var(--navy);
+  border: 1px solid rgba(81, 238, 252, .08);
+  border-radius: 4px;
+  padding: 22px 22px 18px;
+  position: relative;
+  text-decoration: none;
+  transition: transform .25s var(--ease-out-cubic),
+              border-color .25s var(--ease-out-cubic),
+              box-shadow .25s;
+}
+.case-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(81, 238, 252, .28);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .3);
+}
+
+/* Top line sweep on hover */
+.card-top-line {
+  position: absolute;
+  top: 0; left: 0;
+  height: 2px; width: 0;
+  background: var(--cyan);
+  border-radius: 2px 2px 0 0;
+  transition: width .3s .08s var(--ease-out-cubic);
+}
+.case-card:hover .card-top-line { width: 100%; }
+
+.case-num {
+  font-family: var(--f-mono);
+  font-size: 9.5px;
+  letter-spacing: .12em;
+  color: var(--cyan);
+  display: block;
+  margin-bottom: 10px;
+}
+.case-title {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--white);
+  margin: 0 0 8px;
+  line-height: 1.2;
+  transition: color .2s;
+}
+.case-card:hover .case-title { color: var(--cyan); }
+.case-desc {
+  font-family: var(--f-body);
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0 0 16px;
+}
+.case-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.case-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.case-status {
+  font-family: var(--f-mono);
+  font-size: 9px;
+  letter-spacing: .08em;
+  padding: 3px 8px;
+  border-radius: 2px;
+  text-transform: uppercase;
+}
+.status-active   { background: rgba(81,238,252,.15); color: var(--cyan); }
+.status-completed { background: rgba(176,200,232,.1); color: var(--muted); }
+.status-archived { background: rgba(247,64,49,.1); color: var(--accent-red); }
+</style>

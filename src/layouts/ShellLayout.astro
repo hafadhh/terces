@@ -1,0 +1,49 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import SideNav from '../components/nav/SideNav.astro';
+import MiniPlayerPill from '../components/music/MiniPlayer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="app-shell">
+    <SideNav />
+    <main class="app-main" id="main-content">
+      <slot />
+    </main>
+  </div>
+  <MiniPlayerPill />
+</BaseLayout>
+
+<style>
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+.app-main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+</style>
+
+<script>
+// IntersectionObserver for all .reveal / .reveal-left elements on page
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => {
+        (entry.target as HTMLElement).classList.add('in-view');
+      }, i * 80);
+      io.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal, .reveal-left').forEach(el => io.observe(el));
+</script>
